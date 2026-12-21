@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InvoicesInvoiceIdRouteImport } from './routes/invoices/$invoiceId'
+import { Route as ApiAiAnalyzeRouteImport } from './routes/api/ai/analyze'
+import { Route as ApiAiRuntimeRouteImport } from './routes/api/ai/runtime'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,55 @@ const InvoicesInvoiceIdRoute = InvoicesInvoiceIdRouteImport.update({
   path: '/invoices/$invoiceId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiAnalyzeRoute = ApiAiAnalyzeRouteImport.update({
+  id: '/api/ai/analyze',
+  path: '/api/ai/analyze',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiRuntimeRoute = ApiAiRuntimeRouteImport.update({
+  id: '/api/ai/runtime',
+  path: '/api/ai/runtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
+  '/api/ai/analyze': typeof ApiAiAnalyzeRoute
+  '/api/ai/runtime': typeof ApiAiRuntimeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
+  '/api/ai/analyze': typeof ApiAiAnalyzeRoute
+  '/api/ai/runtime': typeof ApiAiRuntimeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/invoices/$invoiceId': typeof InvoicesInvoiceIdRoute
+  '/api/ai/analyze': typeof ApiAiAnalyzeRoute
+  '/api/ai/runtime': typeof ApiAiRuntimeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/invoices/$invoiceId'
+  fullPaths:
+    '/' | '/invoices/$invoiceId' | '/api/ai/analyze' | '/api/ai/runtime'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/invoices/$invoiceId'
-  id: '__root__' | '/' | '/invoices/$invoiceId'
+  to: '/' | '/invoices/$invoiceId' | '/api/ai/analyze' | '/api/ai/runtime'
+  id:
+    | '__root__'
+    | '/'
+    | '/invoices/$invoiceId'
+    | '/api/ai/analyze'
+    | '/api/ai/runtime'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   InvoicesInvoiceIdRoute: typeof InvoicesInvoiceIdRoute
+  ApiAiAnalyzeRoute: typeof ApiAiAnalyzeRoute
+  ApiAiRuntimeRoute: typeof ApiAiRuntimeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +91,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvoicesInvoiceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/analyze': {
+      id: '/api/ai/analyze'
+      path: '/api/ai/analyze'
+      fullPath: '/api/ai/analyze'
+      preLoaderRoute: typeof ApiAiAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/runtime': {
+      id: '/api/ai/runtime'
+      path: '/api/ai/runtime'
+      fullPath: '/api/ai/runtime'
+      preLoaderRoute: typeof ApiAiRuntimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   InvoicesInvoiceIdRoute: InvoicesInvoiceIdRoute,
+  ApiAiAnalyzeRoute: ApiAiAnalyzeRoute,
+  ApiAiRuntimeRoute: ApiAiRuntimeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

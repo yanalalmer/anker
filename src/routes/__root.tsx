@@ -11,8 +11,14 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { AppHeader } from "#/components/app-header";
 import { TooltipProvider } from "#/components/ui/tooltip";
+import { useAiRuntimeQuery } from "#/domain/invoices/queries";
 
 import appCss from "../styles.css?url";
+
+function ConnectedAppHeader() {
+  const { data: runtime = null } = useAiRuntimeQuery();
+  return <AppHeader runtime={runtime} />;
+}
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -68,7 +74,7 @@ function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <div className="flex min-h-screen flex-col">
-          <AppHeader />
+          <ConnectedAppHeader />
           <main className="mx-auto w-full max-w-[1600px] flex-1 p-4">
             <Outlet />
           </main>
