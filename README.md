@@ -1,214 +1,100 @@
-Welcome to your new TanStack Start app!
+# Fidacta ai — Compliance & Claim Review Workbench
 
-# Getting Started
+An integrated, human-in-the-loop **agentic review workbench** for European regulated compliance workflows. Rather than a passive chatbot sidebar, the AI agent runs typed, Zod-validated tools directly inside a split-pane dossier review workspace: surfacing inline pending diffs, grounding every claim in clickable verbatim source quotes, and logging every AI proposal and human decision in an immutable append-only audit trail.
 
-To run this application:
+**Core invariant:** The AI agent **never** silently mutates finalized state or overwrites form values.
 
-```bash
-npm install
-npm run dev
-```
+---
 
-# Building For Production
-
-To build this application for production:
+## Quick Start
 
 ```bash
-npm run build
+pnpm install
+cp .env.example .env.local   # Add your OPENROUTER_API_KEY
+pnpm dev
 ```
 
-## Styling
+Open `http://localhost:3000`.
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+### Server-Side Model & Endpoint Configuration (Zero Vendor Lock-In)
 
-### Removing Tailwind CSS
+All LLM configuration lives in `.env.local` (never prefixed with `VITE_`, so secrets never enter the client bundle) and is validated via Zod in [`src/core/ai/config.ts`](src/core/ai/config.ts):
 
-If you prefer not to use Tailwind CSS:
+```env
+# Required: server-side API key for OpenRouter or compatible gateway.
+OPENROUTER_API_KEY=your_openrouter_api_key_here
 
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
+# Swap models purely via env — zero hardcoded model names in app code.
+OPENROUTER_MODEL=openai/gpt-4o-mini
 
-## Linting & Formatting
+# Point to OpenRouter or any sovereign EU OpenAI-compatible inference gateway.
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
+AI_TEMPERATURE=0.1
+```
+
+Only safe public runtime metadata (`model`, `baseUrlHost`, `configured`) is exposed via `GET /api/ai/runtime` so the UI visibly records which configured model produced each proposal without ever leaking credentials.
+
+### Verification & Quality Commands
 
 ```bash
-npm run lint
-npm run format
-npm run check
+pnpm check           # Biome + Ultracite lint & format verification
+pnpm format          # Auto-format with Ultracite/Biome
+pnpm typecheck       # Strict TypeScript check (tsc --noEmit)
+pnpm test:coverage   # Vitest + React Testing Library + v8 coverage
+pnpm build           # Production client + server build
 ```
 
-## Deploy with Nitro
+---
 
-This project uses Nitro as a generic server adapter, so it can run on any Node-compatible host.
+## Architecture
 
-```bash
-npm run build
-node .output/server/index.mjs
+Generic, reusable agent infrastructure is separated cleanly from the compliance domain:
+
+```text
+src/
+├── core/
+│   ├── ai/
+│   │   ├── config.ts          # Zod-validated server env loader & safe public metadata
+│   │   ├── tools.ts           # Strict Zod contracts & TanStack AI tool definitions
+│   │   ├── types.ts           # AgentProvider contract & streaming event union
+│   │   ├── provider.ts        # Isolated @tanstack/ai + @tanstack/ai-openrouter adapter
+│   │   ├── orchestrator.ts    # Zod re-validation, model tagging & UUID run tracking
+│   │   ├── security.ts        # Sliding-window rate limiter, 64 KiB body cap & optional bearer auth
+│   │   └── client.ts          # Client-side NDJSON stream consumer (zero LLM SDK imports)
+│   ├── audit/
+│   │   ├── actions.ts         # Typed review action union
+│   │   ├── types.ts           # Immutable audit entries, proposals, discrepancies, provenance
+│   │   ├── guardrail.ts       # Finalization guardrail computation
+│   │   ├── handlers/          # Focused reducers (proposals, discrepancies, drafts, finalization)
+│   │   └── reducer.ts         # Thin top-level state machine dispatcher
+│   └── grounding/
+│       └── highlight.ts       # Exact + whitespace-normalized source quote matcher
+├── domain/
+│   └── dossiers/              # Compliance schemas, 7 pre-seeded dossiers (DOS-2026-0142..0176), local repo & Query hooks
+├── features/
+│   ├── queue/                 # TanStack Table v9 queue with URL-synced filters & AI triage badges
+│   └── workspace/             # Split-pane workbench (Evidence Viewer, TanStack Form, Agent Panel)
+└── routes/                    # TanStack Start UI routes & server API routes (/api/ai/*)
 ```
 
-The build output is a self-contained Node server. To deploy, push the `.output/` directory to your host (Render, Fly.io, your own VPS, etc.) and run the server command above.
+### Key Design Decisions
 
-For host-specific presets (Vercel, Netlify, Cloudflare, AWS Lambda, etc.) and tuning, see https://v3.nitro.build/deploy.
+1. **Zero Vendor Lock-In:** All `@tanstack/ai` and `@tanstack/ai-openrouter` calls are isolated inside `src/core/ai/provider.ts` behind the `AgentProvider` interface. Switching models or pointing to a sovereign EU OpenAI-compatible gateway requires only updating `.env.local`.
+2. **Human-in-the-Loop State Machine:** `reviewStateReducer` enforces immutability and guarantees `APPLY_AI_PROPOSAL` never mutates `state.fields`. Only explicit human actions (`APPROVE_PROPOSAL`, `EDIT_PROPOSAL`, `MANUAL_EDIT_FIELD`) update committed values and mark fields `Human Verified`.
+3. **Finalization Guardrail:** `computeFinalizationGuardrail` blocks dossier finalization (both in the UI and inside the reducer) until all pending AI field proposals and open high-severity discrepancies are explicitly resolved.
+4. **Source Grounding:** Every discrepancy and proposal carries a required non-empty `sourceQuote` and `sourceDocumentId`. Clicking any finding switches to and highlights the exact substring in the Evidence Pane, with a safe non-crashing fallback when a quote cannot be matched verbatim.
+5. **Typed Agent Tools:** All agent outputs are strictly validated via Zod (`flag_discrepancy`, `propose_field_update`, `draft_follow_up`), both at tool definition time and again inside `orchestrator.ts` before streaming to the client.
+6. **Endpoint Hardening:** `POST /api/ai/analyze` enforces an in-memory sliding-window rate limiter (`20 req / 60s` per client IP with `X-RateLimit-*` and `Retry-After` headers), a strict `64 KiB` streaming payload byte cap (`413 Payload Too Large`), bounded Zod document/field limits, and optional constant-time bearer token auth (`AI_API_TOKEN`).
+7. **Quality Guardrails:** Strict TypeScript (`strict`, `noUncheckedIndexedAccess`, zero `any`), Biome + Ultracite preset with Lefthook pre-commit verification, and high-signal Vitest + React Testing Library tests excluding generated Shadcn UI primitives (`src/components/ui/**`).
 
-## Shadcn
+---
 
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
+## Trade-offs & Production Hardening Roadmap
 
-```bash
-pnpm dlx shadcn@latest add button
-```
+Given the 3–4 hour timebox, the following conscious trade-offs were made:
 
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>;
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "My App" },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-});
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from "@tanstack/react-start";
-
-const getServerTime = createServerFn({
-  method: "GET",
-}).handler(async () => {
-  return new Date().toISOString();
-});
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState("");
-
-  useEffect(() => {
-    getServerTime().then(setTime);
-  }, []);
-
-  return <div>Server time: {time}</div>;
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from "@tanstack/react-router";
-import { json } from "@tanstack/react-start";
-
-export const Route = createFileRoute("/api/hello")({
-  server: {
-    handlers: {
-      GET: () => json({ message: "Hello, World!" }),
-    },
-  },
-});
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from "@tanstack/react-router";
-
-export const Route = createFileRoute("/people")({
-  loader: async () => {
-    const response = await fetch("https://swapi.dev/api/people");
-    return response.json();
-  },
-  component: PeopleComponent,
-});
-
-function PeopleComponent() {
-  const data = Route.useLoaderData();
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  );
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+- **Persistence:** Uses in-memory + `localStorage` with a `Reset Dossiers` action. _Next:_ PostgreSQL with append-only audit tables and server-side optimistic concurrency (`ETag` / version checks).
+- **Theme Tokens:** Uses a light monochrome OKLCH token palette in `src/styles/app.css` with restrained semantic accents reserved strictly for agentic state (`AI Proposed`, `Human Verified`, `High Severity`).
+- **Auth & RBAC:** Single reviewer identity (`Compliance Reviewer`). _Next:_ SSO/OIDC authentication, four-eyes approval policy for high-value invoices, and tenant-scoped policy repositories.
+- **Protocol & E2E Hardening:** Uses newline-delimited JSON (`application/x-ndjson`) streaming from TanStack Start server routes. _Next:_ Full AG-UI / MCP connector integration, server-side quote verification retries, and Playwright E2E regression tests in CI.
