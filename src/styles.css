@@ -34,6 +34,23 @@
   --sidebar-accent-foreground: #1db954;
   --sidebar-border: #ebebeb;
   --sidebar-ring: #1db954;
+
+  /* Semantic agentic workflow tokens */
+  --ai-surface: oklch(0.978 0.018 82);
+  --ai-border: oklch(0.89 0.055 82);
+  --ai-text: oklch(0.43 0.095 62);
+  --ai-trace-surface: oklch(0.972 0.018 292);
+  --ai-trace-border: oklch(0.88 0.045 292);
+  --ai-trace-text: oklch(0.42 0.115 290);
+  --verified-surface: oklch(0.972 0.022 158);
+  --verified-border: oklch(0.875 0.062 158);
+  --verified-text: oklch(0.39 0.095 160);
+  --severity-high-surface: oklch(0.973 0.02 22);
+  --severity-high-border: oklch(0.878 0.06 22);
+  --severity-high-text: oklch(0.45 0.145 24);
+  --highlight-quote: oklch(0.94 0.085 90);
+  --highlight-quote-border: oklch(0.76 0.125 78);
+
   --font-sans:
     "Circular Std", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Georgia", serif;
@@ -95,6 +112,18 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-ai-surface: var(--ai-surface);
+  --color-ai-border: var(--ai-border);
+  --color-ai-text: var(--ai-text);
+  --color-ai-trace-surface: var(--ai-trace-surface);
+  --color-ai-trace-border: var(--ai-trace-border);
+  --color-ai-trace-text: var(--ai-trace-text);
+  --color-verified-surface: var(--verified-surface);
+  --color-verified-border: var(--verified-border);
+  --color-verified-text: var(--verified-text);
+  --color-severity-high-surface: var(--severity-high-surface);
+  --color-severity-high-border: var(--severity-high-border);
+  --color-severity-high-text: var(--severity-high-text);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -126,8 +155,23 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.source-quote-mark {
+  padding: 0.05rem 0.18rem;
+  color: var(--foreground);
+  scroll-margin-top: 6rem;
+  background-color: var(--highlight-quote);
+  border-bottom: 2px solid var(--highlight-quote-border);
+  border-radius: 3px;
 }
