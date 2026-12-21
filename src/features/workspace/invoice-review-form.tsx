@@ -128,7 +128,7 @@ export function InvoiceReviewForm({
   return (
     <section
       aria-label="Structured invoice review form"
-      className="border-border bg-card flex h-full min-h-[540px] flex-col overflow-hidden rounded-lg border"
+      className="border-border bg-card flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border"
     >
       <div className="border-border bg-muted/30 flex items-center justify-between gap-2 border-b px-3.5 py-2">
         <h2 className="text-xs font-semibold tracking-tight">
@@ -141,11 +141,11 @@ export function InvoiceReviewForm({
         </span>
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className="flex flex-col gap-5 p-4">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex min-w-0 flex-col gap-5 p-4">
           <form className="flex flex-col gap-3.5" onSubmit={handleFormSubmit}>
             {ORDERED_FIELDS.map((fieldKey) => {
-              const pendingProposal = review.proposals.find(
+              const pendingProposals = review.proposals.filter(
                 (proposal) =>
                   proposal.field === fieldKey && proposal.status === "pending"
               );
@@ -190,16 +190,17 @@ export function InvoiceReviewForm({
                           </p>
                         ) : null}
 
-                        {pendingProposal ? (
+                        {pendingProposals.map((proposal) => (
                           <InlineFieldDiffBanner
                             disabled={isFinalized}
+                            key={proposal.id}
                             onAccept={handleAcceptProposal}
                             onEdit={handleEditProposal}
                             onReject={onRejectProposal}
                             onViewQuote={onHighlightSource}
-                            proposal={pendingProposal}
+                            proposal={proposal}
                           />
-                        ) : null}
+                        ))}
                       </div>
                     );
                   }}

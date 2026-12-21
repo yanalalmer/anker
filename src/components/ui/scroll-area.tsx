@@ -19,7 +19,9 @@ export function ScrollArea({
       data-slot="scroll-area"
       {...props}
     >
-      <Viewport className="size-full rounded-[inherit]">{children}</Viewport>
+      <Viewport className="size-full rounded-[inherit] [&>div]:!block [&>div]:min-w-0">
+        {children}
+      </Viewport>
       <ScrollBar />
       <Corner />
     </Root>

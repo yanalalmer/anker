@@ -27,7 +27,23 @@ export function AppHeader({ runtime = null }: AppHeaderProps) {
     resetMutation.mutate();
   }, [resetMutation]);
 
+  const isLoadingRuntime = runtime === null;
   const isConfigured = Boolean(runtime?.configured);
+  let runtimeBadgeVariant: "humanVerified" | "aiProposed" | "secondary" =
+    "aiProposed";
+  let runtimeBadgeLabel = "API Key Missing";
+  let runtimeTooltipText =
+    "Set OPENROUTER_API_KEY in .env.local and restart the dev server to run live compliance analysis.";
+
+  if (isLoadingRuntime) {
+    runtimeBadgeVariant = "secondary";
+    runtimeBadgeLabel = "Checking API...";
+    runtimeTooltipText = "Checking server AI runtime configuration...";
+  } else if (isConfigured && runtime) {
+    runtimeBadgeVariant = "humanVerified";
+    runtimeBadgeLabel = "Live API";
+    runtimeTooltipText = `Connected to ${runtime.baseUrlHost} using ${runtime.model}`;
+  }
 
   return (
     <header className="border-border bg-background/95 sticky top-0 z-30 border-b backdrop-blur">
@@ -62,21 +78,10 @@ export function AppHeader({ runtime = null }: AppHeaderProps) {
           <Tooltip>
             <TooltipTrigger asChild>
               <span>
-                <Badge variant={isConfigured ? "humanVerified" : "aiProposed"}>
-                  {isConfigured ? "Live API" : "API Key Missing"}
-                </Badge>
+                <Badge variant={runtimeBadgeVariant}>{runtimeBadgeLabel}</Badge>
               </span>
             </TooltipTrigger>
-            {isConfigured && runtime ? (
-              <TooltipContent>
-                Connected to {runtime.baseUrlHost} using {runtime.model}
-              </TooltipContent>
-            ) : (
-              <TooltipContent>
-                Set OPENROUTER_API_KEY in .env.local and restart the dev server
-                to run live compliance analysis.
-              </TooltipContent>
-            )}
+            <TooltipContent>{runtimeTooltipText}</TooltipContent>
           </Tooltip>
 
           <Button

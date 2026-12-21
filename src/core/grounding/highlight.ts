@@ -20,6 +20,33 @@ interface NormalizedSourceMap {
 const SINGLE_WHITESPACE_REGEX = /\s/u;
 const COLLAPSED_WHITESPACE_REGEX = /\s+/gu;
 
+const QUOTE_PAIRS: readonly (readonly [string, string])[] = [
+  ['"', '"'],
+  ["'", "'"],
+  ["“", "”"],
+  ["‘", "’"],
+];
+
+function stripWrappingQuotes(value: string): string {
+  let current = value.trim();
+  let changed = true;
+
+  while (changed && current.length >= 2) {
+    changed = false;
+    for (const [open, close] of QUOTE_PAIRS) {
+      if (current.startsWith(open) && current.endsWith(close)) {
+        current = current
+          .slice(open.length, current.length - close.length)
+          .trim();
+        changed = true;
+        break;
+      }
+    }
+  }
+
+  return current;
+}
+
 function buildNormalizedSourceMap(sourceText: string): NormalizedSourceMap {
   const chars: string[] = [];
   const originalIndices: number[] = [];
@@ -107,7 +134,34 @@ export function buildHighlightedSegments(
     };
   }
 
-  const normalizedQuote = trimmedQuote.replace(COLLAPSED_WHITESPACE_REGEX, " ");
+  const candidateQuote = stripWrappingQuotes(trimmedQuote);
+  if (candidateQuote.length === 0) {
+    return {
+      found: false,
+      matchMode: "none",
+      segments: [{ highlighted: false, start: 0, text: sourceText }],
+    };
+  }
+
+  if (candidateQuote !== trimmedQuote) {
+    const unwrappedExactIndex = sourceText.indexOf(candidateQuote);
+    if (unwrappedExactIndex !== -1) {
+      return {
+        found: true,
+        matchMode: "exact",
+        segments: sliceByRange(
+          sourceText,
+          unwrappedExactIndex,
+          unwrappedExactIndex + candidateQuote.length
+        ),
+      };
+    }
+  }
+
+  const normalizedQuote = candidateQuote.replace(
+    COLLAPSED_WHITESPACE_REGEX,
+    " "
+  );
   const { normalized, originalIndices } = buildNormalizedSourceMap(sourceText);
   const normalizedIndex = normalized.indexOf(normalizedQuote);
 

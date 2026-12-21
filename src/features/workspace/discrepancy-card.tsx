@@ -58,8 +58,8 @@ export function DiscrepancyCard({
     <div
       className={
         isHighlighted
-          ? "border-ai-border bg-ai-surface/60 ring-ai-border flex flex-col gap-2 rounded-md border p-3 text-xs ring-1"
-          : "border-border bg-background flex flex-col gap-2 rounded-md border p-3 text-xs"
+          ? "border-ai-border bg-ai-surface/60 ring-ai-border flex min-w-0 flex-col gap-2 overflow-hidden rounded-md border p-3 text-xs ring-1"
+          : "border-border bg-background flex min-w-0 flex-col gap-2 overflow-hidden rounded-md border p-3 text-xs"
       }
       data-testid={`discrepancy-${discrepancy.id}`}
     >
@@ -94,14 +94,14 @@ export function DiscrepancyCard({
         {discrepancy.explanation}
       </p>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pt-0.5">
         <button
-          className="border-border bg-muted/50 text-foreground hover:bg-ai-surface inline-flex max-w-full items-center gap-1.5 truncate rounded border px-2 py-1 font-mono text-[10.5px] transition-colors"
+          className="border-border bg-muted/50 text-foreground hover:bg-ai-surface inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden rounded border px-2 py-1 font-mono text-[10.5px] transition-colors"
           onClick={handleSelectQuote}
           type="button"
         >
           <FileSearch className="text-ai-text size-3 shrink-0" />
-          <span className="truncate">
+          <span className="min-w-0 truncate">
             &ldquo;{discrepancy.sourceQuote}&rdquo;
           </span>
         </button>

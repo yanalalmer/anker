@@ -84,6 +84,25 @@ describe("buildHighlightedSegments", () => {
     );
   });
 
+  it("strips extra surrounding quotation marks emitted by LLMs before matching", () => {
+    const doubleQuoted = buildHighlightedSegments(
+      SAMPLE_INVOICE,
+      '"Total TTC: €648.50"'
+    );
+    expect(doubleQuoted.found).toBe(true);
+    expect(doubleQuoted.matchMode).toBe("exact");
+    expect(
+      doubleQuoted.segments.find((segment) => segment.highlighted)?.text
+    ).toBe("Total TTC: €648.50");
+
+    const smartQuoted = buildHighlightedSegments(
+      SAMPLE_INVOICE,
+      "“Total TTC: €648.50”"
+    );
+    expect(smartQuoted.found).toBe(true);
+    expect(smartQuoted.matchMode).toBe("exact");
+  });
+
   it("falls back safely without throwing when a quote is not present verbatim", () => {
     const result = buildHighlightedSegments(
       SAMPLE_INVOICE,

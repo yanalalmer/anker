@@ -12,7 +12,15 @@ export function handleApplyAiProposal(
   action: Extract<ReviewAction, { readonly type: "APPLY_AI_PROPOSAL" }>
 ): ReviewRecordState {
   const { payload, model, timestamp } = action;
-  if (state.proposals.some((item) => item.id === payload.id)) {
+  const normalizedProposed = payload.proposedValue.trim().toLowerCase();
+  const isDuplicate = state.proposals.some(
+    (item) =>
+      item.id === payload.id ||
+      (item.status === "pending" &&
+        item.field === payload.field &&
+        item.proposedValue.trim().toLowerCase() === normalizedProposed)
+  );
+  if (isDuplicate) {
     return state;
   }
 

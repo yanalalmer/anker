@@ -8,7 +8,15 @@ export function handleApplyAiDiscrepancy(
   action: Extract<ReviewAction, { readonly type: "APPLY_AI_DISCREPANCY" }>
 ): ReviewRecordState {
   const { payload, model, timestamp } = action;
-  if (state.discrepancies.some((item) => item.id === payload.id)) {
+  const normalizedTitle = payload.title.trim().toLowerCase();
+  const isDuplicate = state.discrepancies.some(
+    (item) =>
+      item.id === payload.id ||
+      (item.status === "open" &&
+        item.field === payload.field &&
+        item.title.trim().toLowerCase() === normalizedTitle)
+  );
+  if (isDuplicate) {
     return state;
   }
 

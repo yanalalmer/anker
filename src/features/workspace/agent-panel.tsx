@@ -98,7 +98,7 @@ export function AgentPanel({
   return (
     <section
       aria-label="Agent controls, execution trace, and audit log"
-      className="border-border bg-card flex h-full min-h-[540px] flex-col overflow-hidden rounded-lg border"
+      className="border-border bg-card flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border"
     >
       <div className="border-border bg-muted/25 flex flex-col gap-2.5 border-b p-3">
         <div className="flex items-center justify-between gap-2">
@@ -195,7 +195,7 @@ export function AgentPanel({
           </TabsList>
         </div>
 
-        <ScrollArea className="flex-1">
+        <ScrollArea className="min-h-0 flex-1">
           <TabsContent className="p-3" value="trace">
             <div className="flex flex-col gap-3">
               <div className="border-ai-trace-border bg-ai-trace-surface flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-[11px]">

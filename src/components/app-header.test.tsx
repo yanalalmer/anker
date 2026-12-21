@@ -52,7 +52,7 @@ async function renderHeader(runtime: HeaderRuntimeInfo | null = null) {
 }
 
 describe("AppHeader", () => {
-  it("renders Fidacta AI branding and missing-key status when runtime is unconfigured", async () => {
+  it("renders Fidacta AI branding, loading badge when runtime is null, and missing-key status when unconfigured", async () => {
     await renderHeader(null);
 
     expect(screen.getByText("Fidacta AI")).toBeInTheDocument();
@@ -62,6 +62,16 @@ describe("AppHeader", () => {
     expect(screen.getByTestId("header-model-badge")).toHaveTextContent(
       "Loading..."
     );
+    expect(screen.getByText("Checking API...")).toBeInTheDocument();
+  });
+
+  it("displays API Key Missing badge when runtime responds with configured: false", async () => {
+    await renderHeader({
+      baseUrlHost: "openrouter.ai",
+      configured: false,
+      model: "openai/gpt-4o-mini",
+    });
+
     expect(screen.getByText("API Key Missing")).toBeInTheDocument();
   });
 

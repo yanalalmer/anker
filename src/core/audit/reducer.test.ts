@@ -77,6 +77,30 @@ describe("audit payload schemas", () => {
     expect(draftParsed.recipient).toBe("billing@vendor.eu");
 
     expect(
+      proposeFieldUpdateSchema.safeParse({
+        currentValue: "needs_clarification",
+        field: "status",
+        id: "prop-bad-status",
+        proposedValue: "on_hold",
+        reason: "Put on hold",
+        sourceDocumentId: "pol-ap-09",
+        sourceQuote: "placed on hold (needs_clarification)",
+      }).success
+    ).toBe(false);
+
+    expect(
+      proposeFieldUpdateSchema.safeParse({
+        currentValue: "pending_review",
+        field: "status",
+        id: "prop-good-status",
+        proposedValue: "needs_clarification",
+        reason: "Put on hold",
+        sourceDocumentId: "pol-ap-09",
+        sourceQuote: "placed on hold (needs_clarification)",
+      }).success
+    ).toBe(true);
+
+    expect(
       draftFollowUpSchema.safeParse({
         body: "Body",
         id: "draft-invalid",
@@ -119,7 +143,7 @@ describe("reviewStateReducer — field proposals & provenance", () => {
         field: "amount",
         id: "prop-amount",
         proposedValue: "999.00",
-        reason: "Duplicate",
+        reason: "Duplicate ID",
         sourceDocumentId: "doc-148-receipt",
         sourceQuote: "Total TTC: €648.50",
       },
@@ -127,6 +151,22 @@ describe("reviewStateReducer — field proposals & provenance", () => {
       type: "APPLY_AI_PROPOSAL",
     });
     expect(duplicate).toBe(afterProposal);
+
+    const semanticDuplicate = reviewStateReducer(afterProposal, {
+      model: MODEL,
+      payload: {
+        currentValue: "412.00",
+        field: "amount",
+        id: "prop-amount-2",
+        proposedValue: " 648.50 ",
+        reason: "Semantic duplicate on re-run",
+        sourceDocumentId: "doc-148-receipt",
+        sourceQuote: "Total TTC: €648.50",
+      },
+      timestamp: TIMESTAMP,
+      type: "APPLY_AI_PROPOSAL",
+    });
+    expect(semanticDuplicate).toBe(afterProposal);
   });
 
   it("applies proposed value and marks human_verified on APPROVE_PROPOSAL", () => {
@@ -377,7 +417,7 @@ describe("reviewStateReducer — discrepancies, drafts, trace, and finalization 
       type: "APPLY_AI_DISCREPANCY",
     });
 
-    // Duplicate discrepancy ID is ignored
+    // Duplicate discrepancy ID and semantic title+field duplicates are ignored
     expect(
       reviewStateReducer(state, {
         model: MODEL,
@@ -389,6 +429,23 @@ describe("reviewStateReducer — discrepancies, drafts, trace, and finalization 
           sourceDocumentId: "pol-meals-04",
           sourceQuote: "alcohol spend may not exceed €80.00",
           title: "Duplicate",
+        },
+        timestamp: TIMESTAMP,
+        type: "APPLY_AI_DISCREPANCY",
+      })
+    ).toBe(state);
+
+    expect(
+      reviewStateReducer(state, {
+        model: MODEL,
+        payload: {
+          explanation: "Re-run semantic duplicate",
+          field: "policy_compliance",
+          id: "disc-high-2",
+          severity: "high",
+          sourceDocumentId: "pol-meals-04",
+          sourceQuote: "alcohol spend may not exceed €80.00",
+          title: "  alcohol cap violation  ",
         },
         timestamp: TIMESTAMP,
         type: "APPLY_AI_DISCREPANCY",

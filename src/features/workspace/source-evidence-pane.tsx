@@ -107,7 +107,7 @@ export function SourceEvidencePane({
   return (
     <section
       aria-label="Source evidence and policy rules"
-      className="border-border bg-card flex h-full min-h-[540px] flex-col overflow-hidden rounded-lg border"
+      className="border-border bg-card flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border"
     >
       <div className="border-border bg-muted/30 flex items-center justify-between gap-2 border-b px-3 py-2">
         <div className="flex items-center gap-1.5">
@@ -166,7 +166,7 @@ export function SourceEvidencePane({
         </div>
       ) : null}
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         {selectedDoc && highlightResult ? (
           <div className="flex flex-col gap-2 p-3.5">
             <div className="flex items-center justify-between gap-2">
