@@ -35,6 +35,7 @@ export function AppHeader({ runtime = null }: AppHeaderProps) {
         <div className="flex items-center gap-3">
           <Link
             className="text-foreground flex items-center gap-2 text-sm font-semibold tracking-tight"
+            search={{}}
             to="/"
           >
             <span className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-md">
