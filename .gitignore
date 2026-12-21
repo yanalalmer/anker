@@ -1,13 +1,21 @@
-node_modules
-.DS_Store
-dist
-dist-ssr
-*.local
+# Dependencies
+node_modules/
+
+# Build & Framework output
+dist/
+.output/
+.vinxi/
+.tanstack/
+.nitro/
+
+# Testing
+coverage/
+
+# Environment (never commit secrets)
 .env
-.nitro
-.tanstack
-.wrangler
-.output
-.vinxi
-__unconfig*
-todos.json
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+*.log
