@@ -1,6 +1,5 @@
 @import "tailwindcss";
-
-@custom-variant dark (&:is(.dark *));
+@import "tw-animate-css";
 
 :root {
   --background: #ffffff;
@@ -55,59 +54,6 @@
   --shadow-2xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.25);
   --tracking-normal: -0.02em;
   --spacing: 0.25rem;
-}
-
-.dark {
-  --background: #121212;
-  --foreground: #ffffff;
-  --card: #181818;
-  --card-foreground: #ffffff;
-  --popover: #282828;
-  --popover-foreground: #ffffff;
-  --primary: #1db954;
-  --primary-foreground: #000000;
-  --secondary: #282828;
-  --secondary-foreground: #ffffff;
-  --muted: #282828;
-  --muted-foreground: #b3b3b3;
-  --accent: #333333;
-  --accent-foreground: #ffffff;
-  --destructive: #e91429;
-  --destructive-foreground: #ffffff;
-  --border: #282828;
-  --input: #282828;
-  --ring: #1db954;
-  --chart-1: #1db954;
-  --chart-2: #4d4d4d;
-  --chart-3: #2d46b9;
-  --chart-4: #e91429;
-  --chart-5: #f59b23;
-  --sidebar: #000000;
-  --sidebar-foreground: #b3b3b3;
-  --sidebar-primary: #1db954;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #282828;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #282828;
-  --sidebar-ring: #1db954;
-  --font-sans: 'Circular Std', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Georgia', serif;
-  --font-mono: 'Fira Code', monospace;
-  --radius: 0.5rem;
-  --shadow-x: 0px;
-  --shadow-y: 10px;
-  --shadow-blur: 20px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.5;
-  --shadow-color: #000000;
-  --shadow-2xs: 0px 10px 20px 0px hsl(0 0% 0% / 0.25);
-  --shadow-xs: 0px 10px 20px 0px hsl(0 0% 0% / 0.25);
-  --shadow-sm: 0px 10px 20px 0px hsl(0 0% 0% / 0.50), 0px 1px 2px -1px hsl(0 0% 0% / 0.50);
-  --shadow: 0px 10px 20px 0px hsl(0 0% 0% / 0.50), 0px 1px 2px -1px hsl(0 0% 0% / 0.50);
-  --shadow-md: 0px 10px 20px 0px hsl(0 0% 0% / 0.50), 0px 2px 4px -1px hsl(0 0% 0% / 0.50);
-  --shadow-lg: 0px 10px 20px 0px hsl(0 0% 0% / 0.50), 0px 4px 6px -1px hsl(0 0% 0% / 0.50);
-  --shadow-xl: 0px 10px 20px 0px hsl(0 0% 0% / 0.50), 0px 8px 10px -1px hsl(0 0% 0% / 0.50);
-  --shadow-2xl: 0px 10px 20px 0px hsl(0 0% 0% / 1.25);
 }
 
 @theme inline {
