@@ -32,6 +32,9 @@ importers:
       '@tanstack/ai':
         specifier: ^1.15.0
         version: 1.15.0(@opentelemetry/api@1.9.1)(zod@4.6.7)
+      '@tanstack/ai-openrouter':
+        specifier: ^1.4.0
+        version: 1.4.0(@tanstack/ai@1.15.0(@opentelemetry/api@1.9.1)(zod@4.6.7))
       '@tanstack/react-devtools':
         specifier: 0.10.17
         version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -474,6 +477,9 @@ packages:
   '@oozcitak/util@11.0.3':
     resolution: {integrity: sha512-nxY0IuSe1WK4Ag5wGx1+fZBQyV2auhuL6ffac97QezSsGHe72T17d84mCXtxguu2eKRR9B8xXt2wp9uiziZMVw==}
     engines: {node: '>=20.0'}
+
+  '@openrouter/sdk@0.13.20':
+    resolution: {integrity: sha512-fx4o19FHgadEldfrSOgSbXAi32hCE3O708q1nxcoxYrW6fP6/WggX3o5PmnlnObzmxrqLMkZpqg188K+Twguhg==}
 
   '@opentelemetry/api@1.9.1':
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
@@ -1150,6 +1156,11 @@ packages:
 
   '@tanstack/ai-event-client@1.2.0':
     resolution: {integrity: sha512-TvGe2ph27AiDjqCbERQu7ots/Q1E747JO5oPigw/t3wG0H9BRGmobPQGVI7ti4hjx3dcHTzOKgBweeyzTxQqRg==}
+
+  '@tanstack/ai-openrouter@1.4.0':
+    resolution: {integrity: sha512-8DrVzIKbM6dyA11Rpg3nd9+fTWYYqWlrL+SbXJFWsjobSyQ6rXre+V0u5lpHIitBg7+PKWhO8vCoBPEy4yeAUA==}
+    peerDependencies:
+      '@tanstack/ai': ^1.15.0
 
   '@tanstack/ai-utils@1.2.0':
     resolution: {integrity: sha512-qIq7PMGwo9G6KBxh0XwJeT/LI88exq0ixbq+seMrEW6Mpz3rAOaxcqf6lT5gBndaWG9Ede8QdCzVcmL2dldQDg==}
@@ -3670,6 +3681,10 @@ snapshots:
 
   '@oozcitak/util@11.0.3': {}
 
+  '@openrouter/sdk@0.13.20':
+    dependencies:
+      zod: 4.6.7
+
   '@opentelemetry/api@1.9.1': {}
 
   '@oxc-parser/binding-android-arm-eabi@0.120.0':
@@ -4208,6 +4223,12 @@ snapshots:
   '@tanstack/ai-event-client@1.2.0':
     dependencies:
       '@tanstack/devtools-event-client': 0.4.4
+
+  '@tanstack/ai-openrouter@1.4.0(@tanstack/ai@1.15.0(@opentelemetry/api@1.9.1)(zod@4.6.7))':
+    dependencies:
+      '@openrouter/sdk': 0.13.20
+      '@tanstack/ai': 1.15.0(@opentelemetry/api@1.9.1)(zod@4.6.7)
+      '@tanstack/ai-utils': 1.2.0
 
   '@tanstack/ai-utils@1.2.0': {}
 
