@@ -15,7 +15,7 @@
       "@/*": ["./src/*"]
     },
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node", "vite/client"],
+    "types": ["@testing-library/jest-dom/vitest", "node", "vite/client"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",
