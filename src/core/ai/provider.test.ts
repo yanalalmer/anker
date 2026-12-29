@@ -52,7 +52,7 @@ const BASE_REQUEST: AgentRunRequest = {
     },
     id: "INV-2026-0148",
     submitterName: "Marc-Antoine Delacroix",
-    vendorEmail: "marc.delacroix@fidacta-demo.eu",
+    vendorEmail: "marc.delacroix@anker-demo.eu",
   },
 };
 
@@ -102,7 +102,7 @@ describe("createOpenRouterProvider", () => {
           await draftTool?.execute({
             body: "Please confirm receipt.",
             id: "draft-1",
-            recipient: "marc.delacroix@fidacta-demo.eu",
+            recipient: "marc.delacroix@anker-demo.eu",
             referencedIssues: ["disc-1"],
             subject: "Clarification",
           });

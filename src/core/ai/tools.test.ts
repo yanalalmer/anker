@@ -46,7 +46,7 @@ describe("validateToolInvocation & tool definitions", () => {
     const draft = validateToolInvocation("draft_follow_up", {
       body: "Please attach attendee roster.",
       id: "draft-1",
-      recipient: "marc.delacroix@fidacta-demo.eu",
+      recipient: "marc.delacroix@anker-demo.eu",
       referencedIssues: ["disc-1"],
       subject: "Clarification for INV-2026-0148",
     });
@@ -106,7 +106,7 @@ describe("agentRunRequestSchema", () => {
         },
         id: "INV-2026-0148",
         submitterName: "Marc-Antoine Delacroix",
-        vendorEmail: "marc.delacroix@fidacta-demo.eu",
+        vendorEmail: "marc.delacroix@anker-demo.eu",
       },
     });
     expect(valid.success).toBe(true);

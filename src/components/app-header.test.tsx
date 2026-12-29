@@ -52,10 +52,10 @@ async function renderHeader(runtime: HeaderRuntimeInfo | null = null) {
 }
 
 describe("AppHeader", () => {
-  it("renders Fidacta AI branding, loading badge when runtime is null, and missing-key status when unconfigured", async () => {
+  it("renders Anker branding, loading badge when runtime is null, and missing-key status when unconfigured", async () => {
     await renderHeader(null);
 
-    expect(screen.getByText("Fidacta AI")).toBeInTheDocument();
+    expect(screen.getByText("Anker")).toBeInTheDocument();
     expect(
       screen.getByText("Invoice Compliance Workbench")
     ).toBeInTheDocument();

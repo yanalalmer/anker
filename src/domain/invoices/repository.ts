@@ -4,7 +4,7 @@ import { reviewStateReducer } from "#/core/audit/reducer";
 import type { InvoiceRecord } from "./schema";
 import { createSeedInvoices } from "./seed";
 
-export const INVOICES_STORAGE_KEY = "fidacta.compliance.invoices.v1";
+export const INVOICES_STORAGE_KEY = "anker.compliance.invoices.v1";
 
 const storedEnvelopeSchema = z.object({
   invoices: z.array(z.unknown()),

@@ -220,7 +220,7 @@ export function createOpenRouterProvider(): AgentProvider {
         config.model as OpenRouterModelId,
         config.apiKey,
         {
-          appTitle: "Fidacta AI Invoice Compliance Workbench",
+          appTitle: "Anker Invoice Compliance Workbench",
           serverURL: config.baseUrl,
         }
       );

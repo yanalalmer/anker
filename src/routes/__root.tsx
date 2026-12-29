@@ -38,6 +38,11 @@ export const Route = createRootRoute({
         rel: "stylesheet",
       },
       {
+        href: "/favicon.svg",
+        rel: "icon",
+        type: "image/svg+xml",
+      },
+      {
         href: appCss,
         rel: "stylesheet",
       },
@@ -51,7 +56,7 @@ export const Route = createRootRoute({
         name: "viewport",
       },
       {
-        title: "Fidacta AI — Invoice Compliance Workbench",
+        title: "Anker — Invoice Compliance Workbench",
       },
     ],
   }),

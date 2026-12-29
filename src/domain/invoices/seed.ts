@@ -142,7 +142,7 @@ export function createSeedInvoices(): InvoiceRecord[] {
       summary:
         "Submitted amount and category do not match the attached Paris restaurant receipt; meal cap and alcohol thresholds exceeded under POL-MEALS-04.",
       title: "Brasserie Nordique SAS — Client Dinner Receipt",
-      vendorEmail: "marc.delacroix@fidacta-demo.eu",
+      vendorEmail: "marc.delacroix@anker-demo.eu",
     },
     {
       currency: "EUR",

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { RotateCcw, ShieldCheck } from "lucide-react";
+import { Anchor, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -55,9 +55,9 @@ export function AppHeader({ runtime = null }: AppHeaderProps) {
             to="/"
           >
             <span className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-md">
-              <ShieldCheck className="size-4" />
+              <Anchor className="size-4" />
             </span>
-            <span>Fidacta AI</span>
+            <span>Anker</span>
             <span className="text-muted-foreground hidden font-normal sm:inline">
               Invoice Compliance Workbench
             </span>

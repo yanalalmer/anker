@@ -20,6 +20,6 @@ describe("zod", () => {
       name: z.string().min(1),
     });
 
-    expect(schema.parse({ name: "fidacta" })).toEqual({ name: "fidacta" });
+    expect(schema.parse({ name: "anker" })).toEqual({ name: "anker" });
   });
 });

@@ -24,13 +24,13 @@ describe("loadAiConfig & getPublicRuntimeInfo", () => {
     const liveConfig = loadAiConfig({
       AI_TEMPERATURE: "0.2",
       OPENROUTER_API_KEY: "  sk-or-v1-secret-token  ",
-      OPENROUTER_BASE_URL: "https://eu-gateway.fidacta.eu/v1///",
+      OPENROUTER_BASE_URL: "https://eu-gateway.anker.eu/v1///",
       OPENROUTER_MODEL: "  mistralai/mistral-large  ",
     });
 
     expect(liveConfig).toEqual({
       apiKey: "sk-or-v1-secret-token",
-      baseUrl: "https://eu-gateway.fidacta.eu/v1",
+      baseUrl: "https://eu-gateway.anker.eu/v1",
       configured: true,
       model: "mistralai/mistral-large",
       temperature: 0.2,
@@ -38,7 +38,7 @@ describe("loadAiConfig & getPublicRuntimeInfo", () => {
 
     const publicInfo = getPublicRuntimeInfo(liveConfig);
     expect(publicInfo).toEqual({
-      baseUrlHost: "eu-gateway.fidacta.eu",
+      baseUrlHost: "eu-gateway.anker.eu",
       configured: true,
       model: "mistralai/mistral-large",
     });

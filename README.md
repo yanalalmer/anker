@@ -1,4 +1,4 @@
-# Fidacta AI — Invoice Compliance Workbench
+# Anker — Invoice Compliance Workbench
 
 An integrated, human-in-the-loop **agentic review workbench** for European regulated invoice compliance workflows. Rather than a passive chatbot sidebar, the AI agent runs typed, Zod-validated tools directly inside a split-pane invoice review workspace: surfacing inline pending diffs, grounding every claim in clickable verbatim source quotes, and logging every AI proposal and human decision in an immutable append-only audit trail.
 
@@ -112,7 +112,7 @@ src/
 
 Given the initial timebox, the following conscious trade-offs were made:
 
-- **Persistence:** Uses in-memory state + `localStorage` (`fidacta.compliance.invoices.v1`) with a `Reset Invoices` header action. _Next:_ PostgreSQL with append-only audit tables and server-side optimistic concurrency (`ETag` / version checks).
+- **Persistence:** Uses in-memory state + `localStorage` (`anker.compliance.invoices.v1`) with a `Reset Invoices` header action. _Next:_ PostgreSQL with append-only audit tables and server-side optimistic concurrency (`ETag` / version checks).
 - **Theme Tokens:** Uses a light-only palette in [`src/styles.css`](src/styles.css) with semantic OKLCH tokens reserved for agentic state (`AI Proposed`, `Human Verified`, `High Severity`) and `Inter` / `Fira Code` loaded via Google Fonts.
 - **Auth & RBAC:** Single reviewer identity (`Compliance Reviewer`). _Next:_ SSO/OIDC authentication, four-eyes approval policy for high-value invoices, and tenant-scoped policy repositories.
 - **Protocol & E2E Hardening:** Uses newline-delimited JSON (`application/x-ndjson`) streaming from TanStack Start server routes. _Next:_ Full AG-UI / MCP connector integration, server-side quote verification retries, and Playwright E2E regression tests in CI.

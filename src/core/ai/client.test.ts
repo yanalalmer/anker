@@ -25,7 +25,7 @@ const SAMPLE_REQUEST: AgentRunRequest = {
     },
     id: "INV-2026-0148",
     submitterName: "Marc-Antoine Delacroix",
-    vendorEmail: "marc.delacroix@fidacta-demo.eu",
+    vendorEmail: "marc.delacroix@anker-demo.eu",
   },
 };
 

@@ -45,7 +45,7 @@ function createReviewWithTraceAndDraft(): ReviewRecordState {
     payload: {
       body: "Please attach attendee roster for the dinner.",
       id: "draft-1",
-      recipient: "marc.delacroix@fidacta-demo.eu",
+      recipient: "marc.delacroix@anker-demo.eu",
       referencedIssues: ["disc-meals-1"],
       subject: "Clarification requested for INV-2026-0148",
     },
